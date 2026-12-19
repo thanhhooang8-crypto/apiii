@@ -86,7 +86,9 @@ class LiveControlRouteTests(unittest.TestCase):
                 try:
                     response = await client.get("/api/rounds?limit=10")
                     data = await response.json()
+                    body = await response.text()
                     self.assertEqual(response.status, 200)
+                    self.assertIn("\n  {", body)
                     self.assertIsInstance(data, list)
                     self.assertEqual(len(data), 3)
                     latest = data[0]

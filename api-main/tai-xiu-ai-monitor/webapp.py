@@ -56,7 +56,7 @@ LIVE_RESTART_DELAY = 5
 
 
 def _bdump(d):
-    return json.dumps(d, ensure_ascii=False, default=str)
+    return json.dumps(d, ensure_ascii=False, default=str, indent=2)
 
 
 def _utc_timestamp(timestamp):

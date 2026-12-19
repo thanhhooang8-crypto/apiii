@@ -77,6 +77,10 @@ available. Each entry has `session`, `round_no`, `ket_qua`, `tong`, `dice`, and
 `round_no + 1`, so each result has a distinct round/session identifier. The
 database retains outcome-only history for internal processing, but those
 incomplete rounds are omitted from this endpoint.
+When live collection first connects, it deletes the old round history and
+starts at the current game session. It then records only rounds from that point
+forward; the start marker is retained across process restarts. On Render Free,
+temporary storage can still be cleared by a redeploy or restart.
 `update_at` is Vietnam local time (UTC+07:00) when this service first observed
 the round from the upstream poll; the game feed does not provide a per-round
 event timestamp.

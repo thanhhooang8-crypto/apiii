@@ -174,6 +174,28 @@ async def _sync_history(brain, full=False):
     return 0, updated
 
 
+def _initialize_round_collection(brain, session):
+    start_round = brain._meta("round_collection_start")
+    if start_round is not None:
+        return int(start_round)
+    start_round = int(session or 0)
+    if start_round <= 0:
+        return None
+    brain.conn.execute("DELETE FROM history.rounds")
+    brain._set_meta("round_collection_start", str(start_round))
+    return start_round
+
+
+def _history_from_round(history, session, start_round):
+    if isinstance(history, str):
+        history = history.encode()
+    if not isinstance(history, (bytes, bytearray)) or start_round is None:
+        return history
+    first_round = int(session) - len(history)
+    offset = max(0, int(start_round) - first_round)
+    return history[offset:]
+
+
 async def live_loop(state, user, pwd, poll, evolve_every, generations, population):
     state.user = user
     mbs_db = mbs_brain.MBSBrain(state.db_path, state.history_path)
@@ -252,6 +274,11 @@ async def live_loop(state, user, pwd, poll, evolve_every, generations, populatio
                         if mbs_state and not mbs_err:
                             state.last_error = None
                             mbs_live = BoardsDB.decode_mbs(mbs_state)
+                            start_round = _initialize_round_collection(
+                                mbs_db, mbs_live["session"])
+                            mbs_live["history"] = _history_from_round(
+                                mbs_live["history"], mbs_live["session"],
+                                start_round)
                             state.last_state = {
                                 "session": mbs_live["session"],
                                 "remain": mbs_live["remain"],
@@ -475,11 +502,15 @@ async def api_board_rounds(request):
         return web.json_response({"ok": False, "error": "unknown board"}, status=404)
     limit = max(1, min(lib_int(request.query.get("limit"), 50), 500))
     try:
+        start_round = br._meta("round_collection_start")
+        if start_round is None:
+            return web.json_response([], dumps=_bdump)
         rows = br.conn.execute(
             "SELECT * FROM history.rounds"
-            " WHERE length(dice)=3 AND dice NOT GLOB '*[^1-6]*'"
+            " WHERE round_no>=? AND length(dice)=3"
+            " AND dice NOT GLOB '*[^1-6]*'"
             " ORDER BY round_no DESC LIMIT ?",
-            (limit,)).fetchall()
+            (int(start_round), limit)).fetchall()
         rounds = []
         for row in rows:
             dice_text = row["dice"] or ""

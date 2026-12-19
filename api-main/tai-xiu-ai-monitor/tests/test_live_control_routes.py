@@ -11,6 +11,8 @@ from boards import BoardsDB
 import webapp
 from webapp import (
     _live_supervisor,
+    _history_from_round,
+    _initialize_round_collection,
     _predictions_enabled,
     _should_autostart,
     build_app,
@@ -18,6 +20,33 @@ from webapp import (
 
 
 class LiveControlRouteTests(unittest.TestCase):
+    def test_collection_starts_at_current_session_and_skips_old_history(self):
+        brain = webapp.mbs_brain.MBSBrain(":memory:")
+        try:
+            brain.ingest(90, True, session=91, dice="555", total=15)
+            start_round = _initialize_round_collection(brain, 100)
+
+            self.assertEqual(start_round, 100)
+            self.assertEqual(
+                brain.conn.execute(
+                    "SELECT COUNT(*) FROM history.rounds").fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                _history_from_round(bytes((0, 1, 0, 1)), 102, start_round),
+                bytes((0, 1)),
+            )
+
+            brain.ingest(100, False, session=101, dice="222", total=6)
+            self.assertEqual(_initialize_round_collection(brain, 500), 100)
+            self.assertEqual(
+                brain.conn.execute(
+                    "SELECT round_no FROM history.rounds").fetchone()[0],
+                100,
+            )
+        finally:
+            brain.close()
+
     def test_public_live_start_and_stop_routes_are_not_registered(self):
         app = build_app(":memory:")
         routes = {
@@ -79,6 +108,10 @@ class LiveControlRouteTests(unittest.TestCase):
                 )
                 history.commit()
                 history.close()
+                brain = webapp.mbs_brain.MBSBrain(
+                    f"{temp_dir}/brain.db", history_path)
+                brain._set_meta("round_collection_start", "102")
+                brain.close()
 
                 client = TestClient(TestServer(build_app(
                     f"{temp_dir}/brain.db", history_path)))

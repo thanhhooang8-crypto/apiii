@@ -1,5 +1,6 @@
 import asyncio
 import os
+import sqlite3
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -69,6 +70,15 @@ class LiveControlRouteTests(unittest.TestCase):
                     18: 20,
                 })
                 recorder.close()
+                seen_at = 1_767_000_000.125
+                history = sqlite3.connect(history_path)
+                history.execute(
+                    "UPDATE rounds SET dice='555', total=15, tai=1, seen_at=?"
+                    " WHERE round_no=102",
+                    (seen_at,),
+                )
+                history.commit()
+                history.close()
 
                 client = TestClient(TestServer(build_app(
                     f"{temp_dir}/brain.db", history_path)))
@@ -78,6 +88,15 @@ class LiveControlRouteTests(unittest.TestCase):
                     data = await response.json()
                     self.assertEqual(response.status, 200)
                     self.assertEqual(len(data["rounds"]), 3)
+                    latest = data["rounds"][0]
+                    self.assertEqual(latest["session"], 103)
+                    self.assertEqual(latest["round_no"], 102)
+                    self.assertEqual(latest["result"], "TAI")
+                    self.assertEqual(latest["total"], 15)
+                    self.assertEqual(latest["dice_faces"], [5, 5, 5])
+                    self.assertEqual(latest["seen_at"], seen_at)
+                    self.assertEqual(
+                        latest["seen_at_utc"], "2025-12-29T09:20:00.125Z")
                 finally:
                     await client.close()
 

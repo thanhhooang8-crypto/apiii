@@ -32,6 +32,7 @@ import json
 import os
 import sys
 import time
+from datetime import datetime, timezone
 
 sys.path.insert(0, ".pypackages")
 
@@ -55,6 +56,13 @@ LIVE_RESTART_DELAY = 5
 
 def _bdump(d):
     return json.dumps(d, ensure_ascii=False, default=str)
+
+
+def _utc_timestamp(timestamp):
+    if timestamp is None:
+        return None
+    return (datetime.fromtimestamp(float(timestamp), timezone.utc)
+            .isoformat(timespec="milliseconds").replace("+00:00", "Z"))
 
 
 def _board(request):
@@ -114,6 +122,7 @@ class AppState:
                 "session_id": self.session_id,
                 "ws_connected": self.ws_connected,
                 "last_tick": self.last_tick,
+                "last_tick_utc": _utc_timestamp(self.last_tick),
                 "last_error": self.last_error,
                 "predictions_made": self.predictions_made,
                 "rounds_new": self.rounds_new,
@@ -468,6 +477,15 @@ async def api_board_rounds(request):
         rows = [dict(r) for r in br.conn.execute(
             "SELECT * FROM history.rounds ORDER BY round_no DESC LIMIT ?",
             (limit,)).fetchall()]
+        for row in rows:
+            dice = row.get("dice") or ""
+            row["result"] = "TAI" if row["tai"] else "XIU"
+            row["dice_faces"] = (
+                [int(face) for face in dice]
+                if len(dice) == 3 and all(face in "123456" for face in dice)
+                else None
+            )
+            row["seen_at_utc"] = _utc_timestamp(row["seen_at"])
     finally:
         br.close()
     return web.json_response({"ok": True, "board": name, "rounds": rows}, dumps=_bdump)

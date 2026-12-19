@@ -71,6 +71,12 @@ when both are configured. Never commit credentials or send them through the
 public API. GitHub history/strategy sync is optional; add `GH_STRATEGY_TOKEN`
 with Contents read/write permission for this repository to enable it.
 
+`/api/rounds` keeps its original fields and adds `result` (`TAI`/`XIU`),
+`dice_faces` (three integers, or `null` until available), and `seen_at_utc`.
+The UTC timestamp is when this service first observed the round from the
+upstream poll; the game feed does not provide a per-round event timestamp.
+`/api/status` includes `live.last_tick_utc` for the latest poll time.
+
 To persist evolved logic in Git, create a fine-grained GitHub token with
 Contents read/write access for this repository and add it to Render as
 `GH_STRATEGY_TOKEN`. After each evolution cycle, the app syncs its active Mini
@@ -115,7 +121,7 @@ adaptive experimentation, not a guarantee of prediction accuracy or winnings.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/status` | uptime, live-loop state, and Mini counts |
-| GET | `/api/rounds?limit=50` | recent Mini rounds (newest first) |
+| GET | `/api/rounds?limit=50` | recent Mini rounds (newest first), including session, round, result, dice faces and UTC observation time |
 | GET | `/api/predictions?limit=50` | saved forecasts with their resolved outcome |
 | GET | `/api/strategies` | every strategy: weight, hits/misses, generation |
 | GET | `/api/evolution?limit=30` | evolution log (generation, promoted, best acc) |

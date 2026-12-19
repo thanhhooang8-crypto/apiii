@@ -32,7 +32,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, ".pypackages")
 
@@ -47,6 +47,7 @@ import strategy_git_sync
 from run_brains import Board
 
 MBS_BRAIN_PATH = os.environ.get("MBS_BRAIN_DB", "mbs_brain.db")
+VIETNAM_TIMEZONE = timezone(timedelta(hours=7))
 
 _BOARD_MODS = {
     "mbs": (mbs_brain, mbs_bridge, "MBSBrain"),
@@ -495,7 +496,7 @@ async def api_board_rounds(request):
                 "tong": int(total) if total is not None else None,
                 "dice": dice,
                 "update_at": datetime.fromtimestamp(
-                    float(row["seen_at"]), timezone.utc
+                    float(row["seen_at"]), VIETNAM_TIMEZONE
                 ).strftime("%H:%M:%S"),
             })
     finally:

@@ -95,7 +95,7 @@ class LiveControlRouteTests(unittest.TestCase):
                     self.assertEqual(latest["ket_qua"], "TAI")
                     self.assertEqual(latest["tong"], 15)
                     self.assertEqual(latest["dice"], [5, 5, 5])
-                    self.assertEqual(latest["update_at"], "09:20:00")
+                    self.assertEqual(latest["update_at"], "16:20:00")
                     self.assertIsNone(data[1]["dice"])
                     self.assertIsNone(data[1]["tong"])
                 finally:

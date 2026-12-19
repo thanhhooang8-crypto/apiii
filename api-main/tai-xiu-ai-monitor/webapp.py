@@ -6,7 +6,7 @@ A single aiohttp server that:
   * exposes the Mini SQLite brain over a small JSON API
   * optionally runs the live loop (login -> poll MBS -> sync history, with
     prediction and evolution controlled by configuration) in the background
-  * serves the dashboard in ``static/index.html``
+  * returns JSON from the root and API routes; no UI is served
 
 Environment
 -----------

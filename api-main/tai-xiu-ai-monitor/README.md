@@ -11,8 +11,8 @@ mbs_brain.py      standalone Tài Xỉu Mini brain (prediction, evolution)
 boards.py         writes the Mini history database
 mbs_bridge.py     Mini pattern table, learned from the separate history file
 run_brains.py     Mini live/offline brain runner
-webapp.py         aiohttp API + optional Mini live loop + dashboard hosting
-static/           single-board dashboard (HTML/CSS/vanilla JS)
+webapp.py         aiohttp JSON API + optional Mini live loop
+static/           unused frontend assets (not served by the API)
 ```
 
 The Mini brain is kept separate from the runner and web layer, so
@@ -59,14 +59,17 @@ not put real credentials in a committed compose file.
 
 ## Render deployment
 
-The repository includes a Render Blueprint at the repository root. Create a
-service from the Blueprint (or set the service's Root Directory to
-`tai-xiu-ai-monitor`), then set `WM_USER` and `WM_PASS` in the Render dashboard's
-Environment settings. The configured start command runs `python webapp.py --live`
-and fails clearly if either credential is missing. Live connects automatically
-when the service starts; there is no need to enter credentials or press a start
-button in the dashboard. Never commit credentials or send them through the
-public API.
+The repository includes a Render Blueprint in `render.yaml` at the repository
+root. In Render, create a new Blueprint and select this repository. The
+Blueprint uses `api-main/tai-xiu-ai-monitor` as the service root and starts the
+JSON API without requiring credentials. After deployment, check
+`https://<service-name>.onrender.com/api/status`.
+
+To enable the live collector, add `WM_USER` and `WM_PASS` as secret environment
+variables in the Render dashboard. The service starts collecting automatically
+when both are configured. Never commit credentials or send them through the
+public API. GitHub history/strategy sync is optional; add `GH_STRATEGY_TOKEN`
+with Contents read/write permission for this repository to enable it.
 
 To persist evolved logic in Git, create a fine-grained GitHub token with
 Contents read/write access for this repository and add it to Render as
@@ -93,11 +96,10 @@ evolution. The live collector continues to store each round's TÀI/XỈU outcome
 dice faces are included when the game feed provides them.
 
 The service is API-only; `/` returns JSON and no dashboard or static UI is
-served. The read/write data API currently has no authentication. Anyone with
-the public service URL can view or change data. Live start/stop endpoints are
-not exposed; the live loop starts from the Render service configuration. Use
-this deployment only if you accept that exposure. Render's Free filesystem is
-temporary, so SQLite data may be lost on restart or deploy. Free web services
+served. The data API has no authentication, so anyone with the public service
+URL can view or change data. Live start/stop endpoints are not exposed; the live
+loop starts when both live credentials are configured. Render's Free filesystem
+is temporary, so SQLite data may be lost on restart or deploy. Free web services
 also sleep when idle, so they cannot keep the live loop running continuously
 while asleep; use an always-on paid service for uninterrupted live processing.
 
@@ -119,7 +121,7 @@ adaptive experimentation, not a guarantee of prediction accuracy or winnings.
 | GET | `/api/evolution?limit=30` | evolution log (generation, promoted, best acc) |
 | POST | `/api/predict` | run forecast when `WM_PREDICTIONS_ENABLED=true`; otherwise 409 |
 | POST | `/api/evolve` | run lab when enabled; otherwise 409 |
-| GET | `/` | dashboard |
+| GET | `/` | API service information |
 
 ## Mini brain
 

@@ -10,7 +10,8 @@ The service returns JSON only; no UI is served:
 
 - `GET /` — service info
 - `GET /api/status` — health and current state
-- `GET /api/rounds?limit=50` — recent rounds
+- `GET /api/rounds?limit=50` — recent rounds as a JSON array with `ket_qua`,
+  `tong`, `dice`, and `update_at`
 - `GET /api/predictions?limit=50` — predictions
 - `GET /api/strategies` — strategies
 

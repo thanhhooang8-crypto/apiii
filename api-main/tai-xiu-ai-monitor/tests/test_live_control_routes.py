@@ -87,16 +87,17 @@ class LiveControlRouteTests(unittest.TestCase):
                     response = await client.get("/api/rounds?limit=10")
                     data = await response.json()
                     self.assertEqual(response.status, 200)
-                    self.assertEqual(len(data["rounds"]), 3)
-                    latest = data["rounds"][0]
-                    self.assertEqual(latest["session"], 103)
-                    self.assertEqual(latest["round_no"], 102)
-                    self.assertEqual(latest["result"], "TAI")
-                    self.assertEqual(latest["total"], 15)
-                    self.assertEqual(latest["dice_faces"], [5, 5, 5])
-                    self.assertEqual(latest["seen_at"], seen_at)
+                    self.assertIsInstance(data, list)
+                    self.assertEqual(len(data), 3)
+                    latest = data[0]
                     self.assertEqual(
-                        latest["seen_at_utc"], "2025-12-29T09:20:00.125Z")
+                        set(latest), {"ket_qua", "tong", "dice", "update_at"})
+                    self.assertEqual(latest["ket_qua"], "TAI")
+                    self.assertEqual(latest["tong"], 15)
+                    self.assertEqual(latest["dice"], [5, 5, 5])
+                    self.assertEqual(latest["update_at"], "09:20:00")
+                    self.assertIsNone(data[1]["dice"])
+                    self.assertIsNone(data[1]["tong"])
                 finally:
                     await client.close()
 

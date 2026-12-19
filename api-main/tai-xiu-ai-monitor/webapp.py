@@ -474,21 +474,33 @@ async def api_board_rounds(request):
         return web.json_response({"ok": False, "error": "unknown board"}, status=404)
     limit = max(1, min(lib_int(request.query.get("limit"), 50), 500))
     try:
-        rows = [dict(r) for r in br.conn.execute(
+        rows = br.conn.execute(
             "SELECT * FROM history.rounds ORDER BY round_no DESC LIMIT ?",
-            (limit,)).fetchall()]
+            (limit,)).fetchall()
+        rounds = []
         for row in rows:
-            dice = row.get("dice") or ""
-            row["result"] = "TAI" if row["tai"] else "XIU"
-            row["dice_faces"] = (
-                [int(face) for face in dice]
-                if len(dice) == 3 and all(face in "123456" for face in dice)
+            dice_text = row["dice"] or ""
+            dice = (
+                [int(face) for face in dice_text]
+                if len(dice_text) == 3
+                and all(face in "123456" for face in dice_text)
                 else None
             )
-            row["seen_at_utc"] = _utc_timestamp(row["seen_at"])
+            total = row["total"]
+            result = "TAI" if row["tai"] else "XIU"
+            if total is not None:
+                result = "TAI" if int(total) > 10 else "XIU"
+            rounds.append({
+                "ket_qua": result,
+                "tong": int(total) if total is not None else None,
+                "dice": dice,
+                "update_at": datetime.fromtimestamp(
+                    float(row["seen_at"]), timezone.utc
+                ).strftime("%H:%M:%S"),
+            })
     finally:
         br.close()
-    return web.json_response({"ok": True, "board": name, "rounds": rows}, dumps=_bdump)
+    return web.json_response(rounds, dumps=_bdump)
 
 
 async def api_board_predictions(request):

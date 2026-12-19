@@ -1,0 +1,18 @@
+{
+ "board": "mbs",
+ "schema": 1,
+ "db": "mbs_brain.db",
+ "rounds": 15,
+ "first_round": 82212,
+ "last_round": 82226,
+ "updated_at": 1797660682.450349,
+ "cond_fine": {},
+ "cond_coarse": {},
+ "patterns": {
+  "bet": {},
+  "alt": {},
+  "chain22": {},
+  "bias": {},
+  "total": {}
+ }
+}

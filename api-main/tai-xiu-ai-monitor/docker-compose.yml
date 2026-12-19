@@ -1,0 +1,23 @@
+services:
+  brain:
+    build: .
+    container_name: taixiu-brain
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      MBS_BRAIN_DB: /data/mbs_brain.db
+      MBS_HISTORY_DB: /data/mbs_history.db
+      WM_POLL: "4"
+      WM_EVOLVE_EVERY: "50"
+      WM_PREDICTIONS_ENABLED: "false"
+      WM_GENERATIONS: "3"
+      WM_POPULATION: "30"
+      # optional: start the live loop automatically
+      # WM_USER: your_username
+      # WM_PASS: your_password
+    volumes:
+      - brain_data:/data
+
+volumes:
+  brain_data:

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+ws.log
+ws_full.log
+.pypackages/
+.venv/
+venv/
+captcha*.png
+.env
+*.log

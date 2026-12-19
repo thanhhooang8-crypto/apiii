@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Brain — Tài Xỉu Mini</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-icon">🎲</span>
+    <div>
+      <h1>AI Brain <span>TÀI XỈU MINI</span></h1>
+      <p>Thu thập xúc xắc và kết quả Tài Xỉu</p>
+    </div>
+  </div>
+  <div class="header-status">
+    <span id="pillLive" class="pill off">offline</span>
+    <span id="pillWs" class="pill off">ws ○</span>
+  </div>
+  <div id="liveNotice" class="live-notice" hidden></div>
+</header>
+
+<main>
+  <section class="board-card mbs">
+    <div class="board-heading">
+      <div>
+        <span class="board-tag">BÀN MINI</span>
+        <h2>Tài Xỉu Mini</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã phiên</th>
+            <th>Xúc xắc</th>
+            <th>Kết quả</th>
+            <th>Ghi nhận (UTC)</th>
+          </tr>
+        </thead>
+        <tbody id="tbMbs">
+          <tr><td colspan="4" class="empty">Đang tải dữ liệu…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

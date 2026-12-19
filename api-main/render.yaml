@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: tai-xiu-ai-monitor
+    runtime: python
+    plan: free
+    rootDir: tai-xiu-ai-monitor
+    buildCommand: pip install -r requirements.txt
+    startCommand: python webapp.py --live
+    healthCheckPath: /api/status
+    autoDeployTrigger: commit
+    envVars:
+      - key: WM_USER
+        sync: false
+      - key: WM_PASS
+        sync: false
+      - key: WM_EVOLVE_EVERY
+        value: "50"
+      - key: WM_PREDICTIONS_ENABLED
+        value: "false"
+      - key: GH_STRATEGY_TOKEN
+        sync: false
+      - key: GH_STRATEGY_REPO
+        value: hoangthanh21022010-boop/api
+      - key: GH_STRATEGY_BRANCH
+        value: ai-strategy-state
+      - key: GH_HISTORY_BRANCH
+        value: ai-history-state

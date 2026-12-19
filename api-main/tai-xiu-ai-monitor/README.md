@@ -71,13 +71,18 @@ when both are configured. Never commit credentials or send them through the
 public API. GitHub history/strategy sync is optional; add `GH_STRATEGY_TOKEN`
 with Contents read/write permission for this repository to enable it.
 
-`/api/rounds` returns a JSON array with `ket_qua`, `tong`, `dice`, and
-`update_at` for each round, pretty-printed with line breaks. Each `round_no` is
-stored once; `dice` and `tong` are `null` until available.
+`/api/rounds` returns a JSON array with `session`, `round_no`, `ket_qua`,
+`tong`, `dice`, and `update_at` for each round, pretty-printed with line breaks.
+Each `round_no` is stored once; `dice` and `tong` are `null` until available.
 `update_at` is Vietnam local time (UTC+07:00) when this service first observed
 the round from the upstream poll; the game feed does not provide a per-round
 event timestamp.
 `/api/status` includes `live.last_tick_utc` for the latest poll time.
+
+Round history is stored in SQLite without an automatic retention limit. Render
+Free uses temporary storage and has finite capacity, so records may be lost
+after a restart or deploy and storage is not unlimited. Use a persistent disk
+or managed database for reliable long-term retention.
 
 To persist evolved logic in Git, create a fine-grained GitHub token with
 Contents read/write access for this repository and add it to Render as

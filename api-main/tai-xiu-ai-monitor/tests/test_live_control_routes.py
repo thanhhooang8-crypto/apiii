@@ -93,7 +93,12 @@ class LiveControlRouteTests(unittest.TestCase):
                     self.assertEqual(len(data), 3)
                     latest = data[0]
                     self.assertEqual(
-                        set(latest), {"ket_qua", "tong", "dice", "update_at"})
+                        set(latest),
+                        {"session", "round_no", "ket_qua", "tong", "dice",
+                         "update_at"},
+                    )
+                    self.assertEqual(latest["session"], 103)
+                    self.assertEqual(latest["round_no"], 102)
                     self.assertEqual(latest["ket_qua"], "TAI")
                     self.assertEqual(latest["tong"], 15)
                     self.assertEqual(latest["dice"], [5, 5, 5])

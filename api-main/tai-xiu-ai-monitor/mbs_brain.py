@@ -495,6 +495,10 @@ class MBSBrain:
             " VALUES (?,?,?,?,?,?)",
             (round_no, session, 1 if tai else 0,
              str(dice) if dice else "", total, time.time()))
+        if session is not None:
+            self.conn.execute(
+                "UPDATE history.rounds SET session=? WHERE round_no=?",
+                (int(session), round_no))
         row = self.conn.execute(
             "SELECT dice FROM history.rounds WHERE round_no=?",
             (round_no,)).fetchone()
@@ -519,7 +523,9 @@ class MBSBrain:
             return 0
         added = 0
         for i, b in enumerate(hist):
-            added += self.ingest(sess - n + i, bool(b), session=sess)
+            round_no = sess - n + i
+            added += self.ingest(
+                round_no, bool(b), session=round_no + 1)
         dice = str(last_dice or "")
         if len(dice) == 3 and all(face in "123456" for face in dice):
             total = sum(int(face) for face in dice)

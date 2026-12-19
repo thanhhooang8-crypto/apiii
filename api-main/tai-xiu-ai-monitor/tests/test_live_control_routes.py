@@ -103,6 +103,12 @@ class LiveControlRouteTests(unittest.TestCase):
                     self.assertEqual(latest["tong"], 15)
                     self.assertEqual(latest["dice"], [5, 5, 5])
                     self.assertEqual(latest["update_at"], "16:20:00")
+                    self.assertEqual(
+                        [item["session"] for item in data],
+                        [103, 102, 101],
+                    )
+                    self.assertEqual(
+                        len({item["session"] for item in data}), len(data))
                     self.assertIsNone(data[1]["dice"])
                     self.assertIsNone(data[1]["tong"])
                 finally:

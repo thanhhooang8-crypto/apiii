@@ -492,7 +492,7 @@ async def api_board_rounds(request):
             if total is not None:
                 result = "TAI" if int(total) > 10 else "XIU"
             rounds.append({
-                "session": row["session"],
+                "session": int(row["round_no"]) + 1,
                 "round_no": row["round_no"],
                 "ket_qua": result,
                 "tong": int(total) if total is not None else None,

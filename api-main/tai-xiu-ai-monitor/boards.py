@@ -128,7 +128,7 @@ class BoardsDB:
             if round_no <= 0:
                 continue
             added += self._add("rounds", {
-                "session": sess,
+                "session": round_no + 1,
                 "round_no": round_no,
                 "tai": 1 if b else 0,
                 "dice": "",

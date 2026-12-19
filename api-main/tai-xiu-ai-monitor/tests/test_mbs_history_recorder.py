@@ -24,6 +24,20 @@ class MBSHistoryRecorderTests(unittest.TestCase):
                 self.assertEqual(added, 3)
                 self.assertEqual(brain.stats()["rounds"], 3)
                 self.assertEqual(brain.stats()["tai"], 2)
+                self.assertEqual(
+                    [tuple(row) for row in recorder.conn.execute(
+                        "SELECT round_no, session FROM rounds ORDER BY round_no"
+                    ).fetchall()],
+                    [(100, 101), (101, 102), (102, 103)],
+                )
+                brain.ingest_history(103, bytes((0, 1, 1)))
+                self.assertEqual(
+                    [tuple(row) for row in brain.conn.execute(
+                        "SELECT round_no, session FROM history.rounds"
+                        " ORDER BY round_no"
+                    ).fetchall()],
+                    [(100, 101), (101, 102), (102, 103)],
+                )
                 history_table = recorder.conn.execute(
                     "SELECT name FROM sqlite_master WHERE name='rounds'"
                 ).fetchone()

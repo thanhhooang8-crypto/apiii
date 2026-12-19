@@ -476,7 +476,9 @@ async def api_board_rounds(request):
     limit = max(1, min(lib_int(request.query.get("limit"), 50), 500))
     try:
         rows = br.conn.execute(
-            "SELECT * FROM history.rounds ORDER BY round_no DESC LIMIT ?",
+            "SELECT * FROM history.rounds"
+            " WHERE length(dice)=3 AND dice NOT GLOB '*[^1-6]*'"
+            " ORDER BY round_no DESC LIMIT ?",
             (limit,)).fetchall()
         rounds = []
         for row in rows:

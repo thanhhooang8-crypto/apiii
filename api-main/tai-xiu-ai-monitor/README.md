@@ -71,11 +71,12 @@ when both are configured. Never commit credentials or send them through the
 public API. GitHub history/strategy sync is optional; add `GH_STRATEGY_TOKEN`
 with Contents read/write permission for this repository to enable it.
 
-`/api/rounds` returns a JSON array with `session`, `round_no`, `ket_qua`,
-`tong`, `dice`, and `update_at` for each round, pretty-printed with line breaks.
-Each `round_no` is stored once, and its session is reported as `round_no + 1`,
-so each result has a distinct round/session identifier; `dice` and `tong` are
-`null` until available.
+`/api/rounds` returns a pretty-printed JSON array of rounds with all three dice
+available. Each entry has `session`, `round_no`, `ket_qua`, `tong`, `dice`, and
+`update_at`. Each `round_no` is stored once, and its session is reported as
+`round_no + 1`, so each result has a distinct round/session identifier. The
+database retains outcome-only history for internal processing, but those
+incomplete rounds are omitted from this endpoint.
 `update_at` is Vietnam local time (UTC+07:00) when this service first observed
 the round from the upstream poll; the game feed does not provide a per-round
 event timestamp.

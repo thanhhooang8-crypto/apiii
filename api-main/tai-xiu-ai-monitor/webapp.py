@@ -500,7 +500,7 @@ async def api_board_rounds(request):
     name, br, mod, bridge = _board(request)
     if br is None:
         return web.json_response({"ok": False, "error": "unknown board"}, status=404)
-    limit = max(1, min(lib_int(request.query.get("limit"), 50), 500))
+    limit = max(1, min(lib_int(request.query.get("limit"), 100000), 100000))
     try:
         start_round = br._meta("round_collection_start")
         if start_round is None:

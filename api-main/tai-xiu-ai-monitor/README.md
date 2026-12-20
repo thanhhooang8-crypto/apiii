@@ -135,7 +135,7 @@ adaptive experimentation, not a guarantee of prediction accuracy or winnings.
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/status` | uptime, live-loop state, and Mini counts |
-| GET | `/api/rounds?limit=50` | JSON array of recent Mini results with outcome, total, dice and UTC time |
+| GET | `/api/rounds?limit=100000` | JSON array of recent Mini results with outcome, total, dice and UTC time |
 | GET | `/api/predictions?limit=50` | saved forecasts with their resolved outcome |
 | GET | `/api/strategies` | every strategy: weight, hits/misses, generation |
 | GET | `/api/evolution?limit=30` | evolution log (generation, promoted, best acc) |

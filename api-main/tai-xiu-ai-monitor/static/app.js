@@ -76,7 +76,7 @@ function recordedAtCell(value){
 function renderRows(rounds){
   return [...rounds]
     .sort((a, b) => Number(b.round_no) - Number(a.round_no))
-    .slice(0, 100)
+    .slice(0, 100000)
     .map(row => {
       return `<tr>
         <td class="session-code">${fullRoundCode(row.round_no)}</td>
@@ -90,7 +90,7 @@ function renderRows(rounds){
 async function refreshMiniBoard(){
   const body = $('tbMbs');
   try {
-    const roundData = await api('/api/board/mbs/rounds?limit=100');
+    const roundData = await api('/api/board/mbs/rounds?limit=100000');
     if (!roundData.ok) throw new Error('API bàn không khả dụng');
     const rows = renderRows(roundData.rounds || []);
     body.innerHTML = rows || '<tr><td colspan="4" class="empty">Chưa có dữ liệu phiên</td></tr>';

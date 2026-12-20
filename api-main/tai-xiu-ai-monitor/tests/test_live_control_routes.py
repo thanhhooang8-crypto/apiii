@@ -57,6 +57,43 @@ class LiveControlRouteTests(unittest.TestCase):
         self.assertNotIn(("POST", "/api/live/start"), routes)
         self.assertNotIn(("POST", "/api/live/stop"), routes)
 
+    def test_round_api_defaults_to_more_than_100_rows(self):
+        async def check_history():
+            with tempfile.TemporaryDirectory() as temp_dir:
+                history_path = f"{temp_dir}/history.db"
+                history = sqlite3.connect(history_path)
+                history.execute(
+                    "CREATE TABLE rounds "
+                    "(round_no INTEGER PRIMARY KEY, session INTEGER, tai INTEGER, "
+                    "dice TEXT, total INTEGER, seen_at REAL)")
+                history.executemany(
+                    "INSERT INTO rounds "
+                    "(round_no, session, tai, dice, total, seen_at) "
+                    "VALUES (?, ?, ?, '555', 15, 1767000000)",
+                    ((round_no, round_no + 1, 1) for round_no in range(1, 151)),
+                )
+                history.commit()
+                history.close()
+
+                brain = webapp.mbs_brain.MBSBrain(
+                    f"{temp_dir}/brain.db", history_path)
+                brain._set_meta("round_collection_start", "1")
+                brain.close()
+
+                client = TestClient(TestServer(build_app(
+                    f"{temp_dir}/brain.db", history_path)))
+                await client.start_server()
+                try:
+                    response = await client.get("/api/rounds")
+                    data = await response.json()
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(len(data), 150)
+                    self.assertEqual(data[0]["round_no"], 150)
+                finally:
+                    await client.close()
+
+        asyncio.run(check_history())
+
     def test_only_mini_board_is_available(self):
         async def check_routes():
             with tempfile.TemporaryDirectory() as temp_dir:

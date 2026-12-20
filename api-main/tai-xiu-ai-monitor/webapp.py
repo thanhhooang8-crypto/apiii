@@ -181,19 +181,12 @@ def _initialize_round_collection(brain, session):
     start_round = int(session or 0)
     if start_round <= 0:
         return None
-    brain.conn.execute("DELETE FROM history.rounds")
     brain._set_meta("round_collection_start", str(start_round))
     return start_round
 
 
 def _history_from_round(history, session, start_round):
-    if isinstance(history, str):
-        history = history.encode()
-    if not isinstance(history, (bytes, bytearray)) or start_round is None:
-        return history
-    first_round = int(session) - len(history)
-    offset = max(0, int(start_round) - first_round)
-    return history[offset:]
+    return history
 
 
 async def live_loop(state, user, pwd, poll, evolve_every, generations, population):
@@ -502,15 +495,12 @@ async def api_board_rounds(request):
         return web.json_response({"ok": False, "error": "unknown board"}, status=404)
     limit = max(1, min(lib_int(request.query.get("limit"), 100000), 100000))
     try:
-        start_round = br._meta("round_collection_start")
-        if start_round is None:
-            return web.json_response([], dumps=_bdump)
         rows = br.conn.execute(
             "SELECT * FROM history.rounds"
-            " WHERE round_no>=? AND length(dice)=3"
+            " WHERE length(dice)=3"
             " AND dice NOT GLOB '*[^1-6]*'"
             " ORDER BY round_no DESC LIMIT ?",
-            (int(start_round), limit)).fetchall()
+            (limit,)).fetchall()
         rounds = []
         for row in rows:
             dice_text = row["dice"] or ""

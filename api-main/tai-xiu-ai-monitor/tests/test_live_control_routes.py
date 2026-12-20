@@ -20,7 +20,7 @@ from webapp import (
 
 
 class LiveControlRouteTests(unittest.TestCase):
-    def test_collection_starts_at_current_session_and_skips_old_history(self):
+    def test_collection_preserves_history_when_starting(self):
         brain = webapp.mbs_brain.MBSBrain(":memory:")
         try:
             brain.ingest(90, True, session=91, dice="555", total=15)
@@ -30,20 +30,20 @@ class LiveControlRouteTests(unittest.TestCase):
             self.assertEqual(
                 brain.conn.execute(
                     "SELECT COUNT(*) FROM history.rounds").fetchone()[0],
-                0,
+                1,
             )
             self.assertEqual(
                 _history_from_round(bytes((0, 1, 0, 1)), 102, start_round),
-                bytes((0, 1)),
+                bytes((0, 1, 0, 1)),
             )
 
             brain.ingest(100, False, session=101, dice="222", total=6)
             self.assertEqual(_initialize_round_collection(brain, 500), 100)
-            self.assertEqual(
-                brain.conn.execute(
-                    "SELECT round_no FROM history.rounds").fetchone()[0],
-                100,
-            )
+            round_numbers = [
+                row[0] for row in brain.conn.execute(
+                    "SELECT round_no FROM history.rounds ORDER BY round_no")
+            ]
+            self.assertEqual(round_numbers, [90, 100])
         finally:
             brain.close()
 

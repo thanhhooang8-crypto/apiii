@@ -90,9 +90,14 @@ function renderRows(rounds){
 async function refreshMiniBoard(){
   const body = $('tbMbs');
   try {
-    const roundData = await api('/api/board/mbs/rounds?limit=100000');
-    if (!roundData.ok) throw new Error('API bàn không khả dụng');
-    const rows = renderRows(roundData.rounds || []);
+    const response = await fetch('/api/board/mbs/rounds?limit=100000', {cache: 'no-store'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const roundData = await response.json();
+    if (roundData && roundData.ok === false) {
+      throw new Error(roundData.error || 'API bàn không khả dụng');
+    }
+    const rounds = Array.isArray(roundData) ? roundData : (roundData.rounds || []);
+    const rows = renderRows(rounds);
     body.innerHTML = rows || '<tr><td colspan="4" class="empty">Chưa có dữ liệu phiên</td></tr>';
   } catch (error) {
     body.innerHTML = `<tr><td colspan="4" class="empty">Không tải được dữ liệu: ${escapeHtml(error.message)}</td></tr>`;
@@ -102,4 +107,4 @@ async function refreshMiniBoard(){
 refreshStatus();
 refreshMiniBoard();
 setInterval(refreshStatus, 3000);
-setInterval(refreshMiniBoard, 5000);
+setInterval(refreshMiniBoard, 3000);
